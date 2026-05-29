@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.pyc
+college_data.db
+csab_data.db
+.env

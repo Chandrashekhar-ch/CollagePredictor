@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Predictor — JoSAA & CSAB Analysis Platform</title>
+    <meta name="description" content="Predict your admission chances in IITs, NITs, IIITs and GFTIs based on your JEE rank using historical JoSAA and CSAB cutoff data.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;1,14..32,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" />
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <!-- TOP NAV -->
+    <nav class="topnav">
+        <div class="nav-brand">
+            <div class="nav-logo">🎓</div>
+            <span>CollegePredictor</span>
+        </div>
+        <div class="nav-links">
+            <a href="/docs" target="_blank" class="nav-link">API Docs</a>
+            <span class="nav-badge" id="nav-badge-info">JoSAA &amp; CSAB 2025</span>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-tag">Powered by JoSAA + CSAB Historical Records</div>
+            <h1>Find Your <span class="gradient-text">Dream College</span></h1>
+            <p>Enter your JEE rank and discover which IITs, NITs, IIITs, and GFTIs you are eligible for — using both <strong>JoSAA</strong> and <strong>CSAB</strong> counseling data.</p>
+        </div>
+        <!-- Floating Stats -->
+        <div class="hero-stats" id="hero-stats">
+            <div class="stat-pill"><span class="stat-num" id="stat-records">—</span><span class="stat-label">Total Records</span></div>
+            <div class="stat-pill"><span class="stat-num" id="stat-josaa">—</span><span class="stat-label">JoSAA</span></div>
+            <div class="stat-pill"><span class="stat-num" id="stat-csab">—</span><span class="stat-label">CSAB</span></div>
+            <div class="stat-pill"><span class="stat-num">2</span><span class="stat-label">Platforms</span></div>
+        </div>
+    </section>
+
+    <!-- PLATFORM SWITCHER -->
+    <div class="platform-switcher-container">
+        <div class="platform-switcher" id="platform-switcher">
+            <button class="platform-tab active" data-platform="josaa" id="tab-josaa">
+                <span class="tab-icon">🏛️</span>
+                <span class="tab-label">JoSAA</span>
+                <span class="tab-desc">Joint Seat Allocation Authority</span>
+            </button>
+            <button class="platform-tab" data-platform="csab" id="tab-csab">
+                <span class="tab-icon">🔄</span>
+                <span class="tab-label">CSAB</span>
+                <span class="tab-desc">Central Seat Allocation Board</span>
+            </button>
+            <div class="tab-indicator" id="tab-indicator"></div>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div class="dashboard-container">
+
+        <!-- FILTER PANEL -->
+        <aside id="filter-panel" class="filter-panel glass-card">
+            <div class="panel-header">
+                <h2>⚙️ Filters</h2>
+                <div class="panel-header-actions">
+                    <span class="active-platform-badge" id="active-platform-badge">JoSAA</span>
+                    <button id="reset-btn" class="btn-ghost" title="Reset all filters">Reset</button>
+                </div>
+            </div>
+
+            <form id="predictor-form">
+                <!-- Rank Input -->
+                <div class="form-section">
+                    <div class="form-group rank-group">
+                        <label for="rank">Your JEE Rank <span class="required-star">*</span></label>
+                        <div class="rank-input-wrapper">
+                            <span class="rank-icon">#</span>
+                            <input type="number" id="rank" name="rank" required placeholder="e.g. 5000" min="1">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <!-- Category Filters -->
+                <div class="form-section">
+                    <div class="section-title">Category</div>
+                    <div class="form-group">
+                        <label for="seat_types">Seat Type</label>
+                        <select id="seat_types" name="seat_types" multiple></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="genders">Gender Pool</label>
+                        <select id="genders" name="genders" multiple></select>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <!-- Institute Filters -->
+                <div class="form-section">
+                    <div class="section-title">Institute</div>
+                    <div class="form-group">
+                        <label for="institute_types">Institute Type</label>
+                        <select id="institute_types" name="institute_types" multiple></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="quotas">Quota</label>
+                        <select id="quotas" name="quotas" multiple></select>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <!-- Data Filters -->
+                <div class="form-section">
+                    <div class="section-title">Data Source</div>
+                    <div class="form-group">
+                        <label for="years">Year</label>
+                        <select id="years" name="years" multiple></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="rounds">Round</label>
+                        <select id="rounds" name="rounds" multiple></select>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <!-- Sorting Section -->
+                <div class="form-section">
+                    <div class="section-title">Sort &amp; Order</div>
+                    <div class="form-group">
+                        <label for="sort_by">Sort By</label>
+                        <select id="sort_by" class="native-select">
+                            <option value="closing_rank">Closing Rank</option>
+                            <option value="opening_rank">Opening Rank</option>
+                            <option value="institute_name">Institute Name</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Order</label>
+                        <div class="toggle-group" id="sort-order-group">
+                            <button type="button" class="toggle-btn active" data-value="asc">↑ Ascending</button>
+                            <button type="button" class="toggle-btn" data-value="desc">↓ Descending</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-predict" id="predict-btn">
+                    <span id="btn-text">🔍 Predict Colleges</span>
+                    <div class="loader" id="btn-loader"></div>
+                </button>
+            </form>
+        </aside>
+
+        <!-- RESULTS PANEL -->
+        <section class="results-panel">
+
+            <!-- Results Toolbar -->
+            <div class="results-toolbar glass-card">
+                <div class="toolbar-left">
+                    <h2 id="results-count">Results</h2>
+                    <div id="active-filters-pills"></div>
+                </div>
+                <div class="toolbar-right">
+                    <!-- Search box -->
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="search-results" placeholder="Find a college in results…">
+                        <button type="button" id="clear-search" class="clear-btn" style="display:none;">✕</button>
+                    </div>
+                    <!-- View Toggle -->
+                    <div class="view-toggle">
+                        <button id="view-cards" class="view-btn active" title="Card View">⊞</button>
+                        <button id="view-list" class="view-btn" title="List View">☰</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Grid -->
+            <div id="results-grid" class="card-grid">
+                <div class="landing-state">
+                    <div class="landing-icon">🎓</div>
+                    <h3>Ready to predict?</h3>
+                    <p>Enter your rank, set your preferences, and click <strong>Predict Colleges</strong> to see your options!</p>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination-bar" id="pagination-controls" style="display: none;">
+                <button id="first-page" class="btn-page" disabled>«</button>
+                <button id="prev-page" class="btn-page" disabled>‹ Prev</button>
+                <div id="page-numbers" class="page-numbers"></div>
+                <button id="next-page" class="btn-page" disabled>Next ›</button>
+                <button id="last-page" class="btn-page" disabled>»</button>
+            </div>
+
+        </section>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <p>Built with ❤️ using JoSAA & CSAB data • IIT, NIT, IIIT, GFTI predictions</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>
